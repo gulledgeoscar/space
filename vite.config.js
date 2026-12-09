@@ -11,10 +11,11 @@ export default defineConfig({
     assetsDir: 'assets',
     chunkSizeWarningLimit: 2000,
     rollupOptions: {
-      // Two games: MERIDIAN at the root and the LIMITLESS sandbox at /sandbox/.
+      // MERIDIAN at the root, the LIMITLESS sandbox at /sandbox/, and the Valley Yards client map at /yards/.
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
         sandbox: resolve(import.meta.dirname, 'sandbox/index.html'),
+        yards: resolve(import.meta.dirname, 'yards/index.html'),
       },
       output: {
         manualChunks: { three: ['three'] },

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#1f5a38" />
+    <meta name="description" content="A map of the Upper Valley's roads for pinning yard-care and snow-removal clients." />
+    <title>Valley Yards</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 44'%3E%3Cpath d='M17 1C8.2 1 1 8 1 16.6 1 28 17 43 17 43S33 28 33 16.6C33 8 25.8 1 17 1z' fill='%232e7d4f'/%3E%3Ccircle cx='17' cy='16' r='7' fill='white'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div id="map" aria-label="Map of the Upper Valley"></div>
+
+    <div class="maptop">
+      <div class="towns" id="towns" aria-label="Jump to a town"></div>
+      <div class="tools">
+        <button class="tool" id="layerBtn" type="button" aria-pressed="false">Satellite</button>
+        <button class="tool" id="fitBtn" type="button" title="Show all my clients">All pins</button>
+        <button class="tool icon" id="locBtn" type="button" title="Where am I?" aria-label="Show my location">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8" fill="none"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <aside class="panel" id="panel" data-sheet="peek">
+      <button class="grab" id="grab" type="button" aria-label="Expand list"><span></span></button>
+
+      <header class="top">
+        <div class="brand">
+          <svg viewBox="0 0 34 44" aria-hidden="true"><path d="M17 1C8.2 1 1 8 1 16.6 1 28 17 43 17 43S33 28 33 16.6C33 8 25.8 1 17 1z"/><path class="leaf" d="M11 21c0-6.5 4.6-10.5 12-10.5 0 7-4.3 11.5-11 11.5M11.5 21.5l5.5-5.5"/></svg>
+          <div>
+            <h1>Valley Yards</h1>
+            <p>Upper Valley yard &amp; snow clients</p>
+          </div>
+        </div>
+        <button class="icon-btn" id="menuBtn" type="button" aria-label="Backup and restore" aria-expanded="false">
+          <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+        </button>
+      </header>
+
+      <section id="listView" class="view">
+        <button class="add" id="addBtn" type="button">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          Add a client
+        </button>
+        <div class="today" id="today"></div>
+        <div class="filters" id="filters" role="group" aria-label="Show">
+          <button type="button" data-f="all" aria-pressed="true">Everyone</button>
+          <button type="button" data-f="yard" aria-pressed="false"><i class="dot yard"></i>Yard work</button>
+          <button type="button" data-f="snow" aria-pressed="false"><i class="dot snow"></i>Snow</button>
+        </div>
+        <label class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <input id="q" type="search" placeholder="Find a client, street or town" autocomplete="off" />
+        </label>
+        <div id="list" class="list"></div>
+      </section>
+
+      <section id="formView" class="view" hidden>
+        <form id="form" novalidate>
+          <div class="formhead">
+            <button class="icon-btn" type="button" id="backBtn" aria-label="Back to the list">
+              <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <h2 id="formTitle">Add a client</h2>
+          </div>
+
+          <div class="field addr">
+            <label for="f-addr">Address</label>
+            <input id="f-addr" name="address" autocomplete="off" placeholder="Start typing, e.g. 12 Main St Hanover" />
+            <ul class="sugg" id="sugg" role="listbox" hidden></ul>
+            <div class="where">
+              <button type="button" class="ghost" id="hereBtn">
+                <svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0113 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
+                I'm there now
+              </button>
+              <span>or tap the map to drop the pin</span>
+            </div>
+            <p class="pinmsg" id="pinMsg"></p>
+          </div>
+
+          <div class="field">
+            <label for="f-name">Client name</label>
+            <input id="f-name" name="name" autocomplete="off" placeholder="e.g. The Hendersons" />
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="f-phone">Phone</label>
+              <input id="f-phone" name="phone" type="tel" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="f-town">Town</label>
+              <input id="f-town" name="town" list="townList" autocomplete="off" />
+              <datalist id="townList"></datalist>
+            </div>
+          </div>
+
+          <fieldset class="field">
+            <legend>What do you do there?</legend>
+            <div class="svc" id="svc"></div>
+          </fieldset>
+
+          <div class="field">
+            <label for="f-notes">Notes</label>
+            <textarea id="f-notes" name="notes" rows="3" placeholder="Gate code, where to pile snow, dog in the yard…"></textarea>
+          </div>
+
+          <p class="err" id="formErr" role="alert"></p>
+
+          <div class="actions">
+            <button type="submit" class="primary" id="saveBtn">Save client</button>
+            <button type="button" class="ghost" id="cancelBtn">Cancel</button>
+            <button type="button" class="danger" id="delBtn" hidden>Delete</button>
+          </div>
+        </form>
+      </section>
+    </aside>
+
+    <div class="menu" id="menu" hidden>
+      <p>Your clients are saved in this browser on this device. Download a backup now and then, and restore it on a new phone or computer.</p>
+      <button type="button" id="exportBtn">Download backup</button>
+      <label class="filebtn">Restore from backup<input type="file" id="importInput" accept=".json,application/json" /></label>
+      <button type="button" id="copyBtn">Copy client list as text</button>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <noscript>Valley Yards needs JavaScript.</noscript>
+    <script type="module" src="/src/yards/main.js"></script>
+  </body>
+</html>

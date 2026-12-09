@@ -28,6 +28,17 @@ npm test           # physics + docking unit tests (node --test)
 
 Chrome, Edge or Firefox with WebGL2 is required. Click the game to capture the mouse; Esc pauses.
 
+### Valley Yards (client map)
+
+`/yards/` is a separate, non-game page: a map of the Upper Valley's roads (Hanover, Lebanon, White River Junction, Quechee, Woodstock, Enfield, Mascoma Lake, Norwich) for pinning yard-care and snow-removal clients.
+
+- **Add a client**: type an address (OpenStreetMap address search), tap the map, or use "I'm there now"; drag the yellow pin onto the driveway.
+- Pins are green for yard work, blue for snow, split for both. Filter by season, search, and tick clients off as done today (marks clear at midnight).
+- Directions open in Google Maps. Road map or satellite view.
+- Clients are stored in the browser (localStorage) on that device only. Use the ⋯ menu to download a backup and restore it elsewhere.
+
+Live at **https://gulledgeoscar.github.io/space/yards/** once deployed; locally at `http://localhost:5173/yards/` with `npm run dev`.
+
 ### Deploying to GitHub Pages
 
 `.github/workflows/deploy.yml` tests, builds and publishes `dist/` to GitHub Pages on every push to `main`, or when run manually from the Actions tab.
