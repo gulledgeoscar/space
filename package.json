@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "cannon-es": "^0.20.0",
+    "leaflet": "1.9.4",
     "three": "0.170.0"
   },
   "devDependencies": {
