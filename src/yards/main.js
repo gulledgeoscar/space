@@ -27,15 +27,55 @@ const state = {
 /* ---------------- map ---------------- */
 const map = L.map('map', { zoomControl: false, maxBounds: L.latLngBounds(BOUNDS).pad(0.6), minZoom: 10 }).setView(CENTER, 12);
 L.control.zoom({ position: 'bottomright' }).addTo(map);
-const streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-}).addTo(map);
+// Road maps in order of preference. OpenStreetMap's servers refuse some requests
+// (no Referer, blocked networks), so fall back to Esri's street map when they do.
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services';
+const ROAD_MAPS = [
+  { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
+  { url: `${ESRI}/World_Street_Map/MapServer/tile/{z}/{y}/{x}`, attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors' },
+];
+const tileOpts = { maxZoom: 19, referrerPolicy: 'strict-origin-when-cross-origin' };
+let roadIdx = 0;
+let streets = null;
+let anyTileLoaded = false;
+
+function mapBanner(text) {
+  let el = document.getElementById('mapBanner');
+  if (!text) { el?.remove(); return; }
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'mapBanner';
+    el.className = 'map-banner';
+    el.setAttribute('role', 'alert');
+    document.body.append(el);
+  }
+  el.textContent = text;
+}
+
+function useRoadMap(i) {
+  const onMap = !streets || map.hasLayer(streets);
+  streets?.remove();
+  roadIdx = i;
+  let errors = 0;
+  let loaded = 0;
+  streets = L.tileLayer(ROAD_MAPS[i].url, { ...tileOpts, attribution: ROAD_MAPS[i].attribution });
+  streets.on('tileload', () => { loaded += 1; anyTileLoaded = true; mapBanner(''); });
+  streets.on('tileerror', () => {
+    errors += 1;
+    if (loaded > 0 || errors < 3) return;
+    if (roadIdx + 1 < ROAD_MAPS.length) useRoadMap(roadIdx + 1);
+    else if (!anyTileLoaded) mapBanner('The map pictures couldn’t load. Check your internet connection, then reload the page.');
+  });
+  if (onMap) streets.addTo(map);
+}
+useRoadMap(0);
+setTimeout(() => {
+  if (!anyTileLoaded) mapBanner('The map is slow to load. Check your internet connection, then reload the page.');
+}, 12000);
+
 const satellite = L.layerGroup([
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-    maxZoom: 19, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics',
-  }),
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }),
+  L.tileLayer(`${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`, { ...tileOpts, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics' }),
+  L.tileLayer(`${ESRI}/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}`, tileOpts),
 ]);
 
 
